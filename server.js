@@ -45,8 +45,9 @@ const User = mongoose.model("User", userSchema);
 const messageSchema = new mongoose.Schema({
   senderId: String,
   senderName: String,
-  type: { type: String, default: "user" }, // "user" | "tripbot" | "system"
+  type: { type: String, default: "user" },
   text: String,
+  plan: { type: mongoose.Schema.Types.Mixed, default: null },
   ts: { type: Date, default: Date.now }
 });
 
@@ -74,6 +75,7 @@ function authMiddleware(req, res, next) {
     return res.status(401).json({ error: "Session expired — please log out and log in again." });
   }
 }
+
 app.post("/api/auth/register", async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -117,6 +119,7 @@ function generateRoomCode() {
   for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
   return code;
 }
+
 async function handleCreateRoom(req, res) {
   try {
     let code = generateRoomCode();
@@ -133,7 +136,7 @@ async function handleCreateRoom(req, res) {
           senderId: "tripbot",
           senderName: "TripBot 🤖",
           type: "tripbot",
-          text: `Welcome to "${title}"! Share code ${code} with your friends.\n• Tag @TripBot anytime to ask a question, OR chat naturally—I'll suggest places after every 3 messages!`
+          text: `Welcome to "${title}"! Share code ${code} with your friends.\n• I stay silent during normal chat and ONLY reply when you tag @TripBot (e.g. "@TripBot Meghalaya trip under 5000").`
         }
       ]
     });
@@ -173,181 +176,6 @@ app.post("/api/room/create", authMiddleware, handleCreateRoom);
 app.post("/api/rooms/join", authMiddleware, handleJoinRoom);
 app.post("/api/room/join", authMiddleware, handleJoinRoom);
 
-/* ---------- Smart AI TripBot Engine (Gemini API + Guaranteed Fallback) ---------- */
-async function askTripBotAI(room, mode, latestQuestion) {
-  const recentChat = room.messages
-    .filter((m) => m.type === "user")
-    .slice(-8)
-    .map((m) => `${m.senderName}: ${m.text}`)
-    .join("\n");
-
-  const systemInstruction =
-    "You are TripBot, a concise, friendly Indian travel planner inside SafarSaathi group chat. " +
-    "Always reply in natural, crisp Hinglish/English matching the users' vibe (max 4-5 short bullet lines, use ₹ for INR estimates). " +
-    (mode === "mention"
-      ? "A user directly mentioned @TripBot with a specific question. Answer their exact question clearly using the group chat context."
-      : "The group has exchanged 3+ messages discussing their trip without tagging you. Proactively suggest 2-3 specific destinations or hangout spots based on what they were just talking about (budget, hills, food, weekend, friends), with estimated ₹/person cost.");
-
-  if (GEMINI_API_KEY) {
-    // Try gemini-2.5-flash first, then gemini-2.0-flash if needed
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
-    for (const model of models) {
-      try {
-        const promptText =
-          `${systemInstruction}\n\n` +
-          `Room Title: ${room.title}\n` +
-          `Recent Group Chat:\n${recentChat}\n` +
-          (mode === "mention" ? `\nDirect Question for TripBot: ${latestQuestion}` : "\nGive a helpful, proactive place recommendation now:");
-
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ role: "user", parts: [{ text: promptText }] }],
-              generationConfig: { temperature: 0.7, maxOutputTokens: 320 }
-            })
-          }
-        );
-
-        const data = await response.json();
-        if (response.ok) {
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (reply && reply.trim()) {
-            console.log(`[TripBot] Replied via ${model}`);
-            return reply.trim();
-          }
-        } else {
-          console.error(`[TripBot] ${model} error:`, data?.error?.message || response.status);
-        }
-      } catch (err) {
-        console.error(`[TripBot] ${model} network error:`, err.message);
-      }
-    }
-  }
-
-  // Guaranteed Context-Aware Fallback (runs immediately if API key is invalid/offline)
-  console.log("[TripBot] Using built-in smart fallback reply");
-  const low = (recentChat + " " + (latestQuestion || "")).toLowerCase();
-  if (/rishikesh/.test(low)) {
-    return "🌊 Rishikesh 3-Day Plan (~₹4,800/person):\n• Day 1: Reach Tapovan, Laxman Jhula walk & Triveni Ghat Ganga Aarti\n• Day 2: 16km Shivpuri River Rafting + cliff jumping & Beatles Ashram\n• Day 3: Neer Garh Waterfall & overnight bus back to Delhi!";
-  }
-  if (/jaipur/.test(low)) {
-    return "🏰 Jaipur 2-Day Plan (~₹5,200/person):\n• Day 1: Hawa Mahal, City Palace & Johari Bazaar street food\n• Day 2: Amber Fort morning tour, Jal Mahal & Nahargarh sunset!";
-  }
-  if (/manali|hill|mountain|snow/.test(low)) {
-    return "🏔️ Weekend Hill Picks (~₹5,500–₹8,500/person):\n• Mussoorie & Landour — Bakehouse, Lal Tibba & misty walks (~₹5,500)\n• Manali — Solang Valley, Atal Tunnel & Old Manali cafes (~₹8,500)";
-  }
-  return "💡 Based on your group chat (₹5,000 weekend budget), here are 2 top picks from Delhi:\n• Rishikesh — Rafting, cafes & riverside camping (~₹4,800/person)\n• Jaipur — Forts, street food & heritage walks (~₹5,000/person)\nTag @TripBot anytime to build a full day-by-day schedule!";
-}
-
-/* ---------- Track Unanswered User Messages per Room ---------- */
-const roomUserMsgCounter = {};
-
-/* ---------- Socket.IO Real-Time Group Chat ---------- */
-io.on("connection", (socket) => {
-  socket.on("room:join_socket", async ({ code, user }) => {
-    if (!code || !user) return;
-    const roomCode = code.toUpperCase();
-    socket.join(roomCode);
-    socket.data.roomCode = roomCode;
-    socket.data.user = user;
-
-    // Auto-recreate room in memory if server was restarted
-    let room = await Room.findOne({ code: roomCode });
-    if (!room) {
-      room = await Room.create({
-        code: roomCode,
-        title: "Group Trip Discussion",
-        hostId: user.id,
-        members: [{ userId: user.id, name: user.name, role: "host", online: true }],
-        messages: []
-      });
-    } else {
-      const m = room.members.find((x) => x.userId === user.id);
-      if (m) m.online = true;
-      else room.members.push({ userId: user.id, name: user.name, role: "member", online: true });
-      await room.save();
-    }
-    io.to(roomCode).emit("room:presence", room.members);
-  });
-
-  socket.on("chat:message", async ({ code, user, text }) => {
-    if (!code || !user || !text || !text.trim()) return;
-    const roomCode = code.toUpperCase();
-    const cleanText = text.trim();
-
-    // Ensure room exists even if server restarted mid-session
-    let room = await Room.findOne({ code: roomCode });
-    if (!room) {
-      room = await Room.create({
-        code: roomCode,
-        title: "Group Trip Discussion",
-        hostId: user.id,
-        members: [{ userId: user.id, name: user.name, role: "host", online: true }],
-        messages: []
-      });
-    }
-
-    const userMsg = {
-      senderId: user.id,
-      senderName: user.name,
-      type: "user",
-      text: cleanText,
-      ts: new Date()
-    };
-    room.messages.push(userMsg);
-    await room.save();
-
-    const savedUserMsg = room.messages[room.messages.length - 1];
-    io.to(roomCode).emit("chat:new_message", savedUserMsg);
-
-    const isMentioned = /@?trip\s*bot\b/i.test(cleanText);
-    console.log(`[Chat ${roomCode}] ${user.name}: "${cleanText}" | Mentioned: ${isMentioned} | Counter: ${(roomUserMsgCounter[roomCode] || 0) + 1}`);
-
-    if (isMentioned) {
-      roomUserMsgCounter[roomCode] = 0;
-      const aiReply = await askTripBotAI(room, "mention", cleanText);
-      room.messages.push({
-        senderId: "tripbot",
-        senderName: "TripBot 🤖",
-        type: "tripbot",
-        text: aiReply,
-        ts: new Date()
-      });
-      await room.save();
-      io.to(roomCode).emit("chat:new_message", room.messages[room.messages.length - 1]);
-    } else {
-      roomUserMsgCounter[roomCode] = (roomUserMsgCounter[roomCode] || 0) + 1;
-      if (roomUserMsgCounter[roomCode] >= 3) {
-        roomUserMsgCounter[roomCode] = 0;
-        const suggestionReply = await askTripBotAI(room, "proactive", cleanText);
-        room.messages.push({
-          senderId: "tripbot",
-          senderName: "TripBot 🤖",
-          type: "tripbot",
-          text: suggestionReply,
-          ts: new Date()
-        });
-        await room.save();
-        io.to(roomCode).emit("chat:new_message", room.messages[room.messages.length - 1]);
-      }
-    }
-  });
-
-  socket.on("disconnect", async () => {
-    const { roomCode, user } = socket.data || {};
-    if (!roomCode || !user) return;
-    const room = await Room.findOne({ code: roomCode });
-    if (room) {
-      const m = room.members.find((x) => x.userId === user.id);
-      if (m) m.online = false;
-      await room.save();
-      io.to(roomCode).emit("room:presence", room.members);
-    }
-  });
-});
 /* ---------- Complete All-India (28 States + 8 UTs) Rich Itinerary Database ---------- */
 const INDIA_36_PLACES = {
   "meghalaya|shillong|cherrapunji|sohra|dawki": {
@@ -459,17 +287,17 @@ const INDIA_36_PLACES = {
       "Keep at least 5–6 total days if travelling all the way from Delhi by bus."
     ]
   },
-  "nainital|bhimtal|mussoorie|landour|corbett": {
-    title: "Uttarakhand Hills (Nainital / Mussoorie)",
+  "nainital|bhimtal|mussoorie|landour|corbett|shimla|kufri": {
+    title: "Uttarakhand & Shimla Hills",
     photos: [
       "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Nainital_Lake_view.jpg/960px-Nainital_Lake_view.jpg"
     ],
-    tightNote: "Under ₹{B} from Delhi, Uttarakhand hill stations are super accessible via overnight trains to Kathgodam/Dehradun plus local shared taxis.",
-    d1: ["Morning arrival, check into a budget hostel near Mall Road.", "Lake walk / Camel's Back Road & sunset viewpoint."],
-    d2: ["Explore nearby lakes (Bhimtal/Sattal) or Landour Bakehouse & Lal Tibba.", "Sample local Kumaoni/Garhwali snacks."],
+    tightNote: "Under ₹{B} from Delhi, nearby hill stations are super accessible via overnight trains to Kathgodam/Dehradun/Kalka plus local shared taxis.",
+    d1: ["Morning arrival, check into a budget hostel near Mall Road.", "Lake walk / Ridge walk & sunset viewpoint."],
+    d2: ["Explore nearby lakes (Bhimtal/Sattal) or Landour Bakehouse / Kufri.", "Sample local Pahadi snacks."],
     d3: ["Morning temple/viewpoint visit & catch afternoon train/bus back to Delhi."],
     rows: [
-      ["Delhi ↔ Kathgodam/Dehradun train + shared cab", 0.22],
+      ["Delhi ↔ Station train + shared cab", 0.22],
       ["2 nights budget hostel / guesthouse", 0.26],
       ["Food & bakery cafes (3 days)", 0.24],
       ["Local shared cabs & boating/entry", 0.18],
@@ -568,7 +396,7 @@ const INDIA_36_PLACES = {
   "munnar|alleppey|kochi|kerala|ooty|kodaikanal": {
     title: "Kerala & Nilgiri Hills (Munnar / Ooty)",
     photos: [
-      "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Munnar_hillstation_kerala.jpg/960px-Munnar_hillstation_kerala.jpg"
+       "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Munnar_hillstation_kerala.jpg/960px-Munnar_hillstation_kerala.jpg"
     ],
     tightNote: "Under ₹{B}, South India's tea hills are best explored using KSRTC/TNSTC state buses, Zostel dorms, and government ferry boats in Alleppey.",
     d1: ["Reach Ernakulam/Coimbatore, take scenic state bus up to Munnar/Ooty.", "Walk through lush tea estates & local spice markets."],
@@ -655,7 +483,6 @@ function generateRichIndianPlan(queryText) {
   const q = (queryText || "").trim();
   const low = q.toLowerCase();
 
-  // Extract budget (₹1,500 to ₹50,000 supported), default ₹5,000
   const bMatch = q.match(/(?:₹|rs\.?|inr|budget|under|in|to|for|around)?\s*([1-9]\d{3,4})/i);
   const budget = bMatch ? Math.max(1500, Number(bMatch[1])) : 5000;
   const bStr = budget.toLocaleString("en-IN");
@@ -668,7 +495,6 @@ function generateRichIndianPlan(queryText) {
     }
   }
 
-  // Universal All-India Generator for ANY other city/state/UT in India
   if (!data) {
     const m = q.match(/(?:trip\s+(?:of|to|for)|plan\s+(?:for|of|to)?|visit|itinerary\s+(?:for|of)|go\s+to)\s+([a-zA-Z\s]{3,28}?)(?:\s+(?:in|under|within|for|to|with|budget|\d)|[?.!,]|$)/i);
     const placeName = (m && m[1]) ? m[1].trim().replace(/\b\w/g, (c) => c.toUpperCase()) : "Indian Weekend Getaway";
@@ -770,6 +596,7 @@ async function askTripBotAI(room, userQuestion) {
   return { text: textSummary, plan };
 }
 
+/* ---------- API Endpoint for Floating "Plan my trip" Bot ---------- */
 app.post("/api/ai/plan", async (req, res) => {
   const prompt = (req.body.prompt || "").trim();
   if (!prompt) return res.status(400).json({ error: "Prompt required" });
@@ -777,10 +604,94 @@ app.post("/api/ai/plan", async (req, res) => {
   res.json(result);
 });
 
+/* ---------- Socket.IO Real-Time Group Chat (STRICT @TripBot ONLY) ---------- */
+io.on("connection", (socket) => {
+  socket.on("room:join_socket", async ({ code, user }) => {
+    if (!code || !user) return;
+    const roomCode = code.toUpperCase();
+    socket.join(roomCode);
+    socket.data.roomCode = roomCode;
+    socket.data.user = user;
+
+    let room = await Room.findOne({ code: roomCode });
+    if (!room) {
+      room = await Room.create({
+        code: roomCode,
+        title: "Group Trip Discussion",
+        hostId: user.id,
+        members: [{ userId: user.id, name: user.name, role: "host", online: true }],
+        messages: []
+      });
+    } else {
+      const m = room.members.find((x) => x.userId === user.id);
+      if (m) m.online = true;
+      else room.members.push({ userId: user.id, name: user.name, role: "member", online: true });
+      await room.save();
+    }
+    io.to(roomCode).emit("room:presence", room.members);
+  });
+
+  socket.on("chat:message", async ({ code, user, text }) => {
+    if (!code || !user || !text || !text.trim()) return;
+    const roomCode = code.toUpperCase();
+    const cleanText = text.trim();
+
+    let room = await Room.findOne({ code: roomCode });
+    if (!room) {
+      room = await Room.create({
+        code: roomCode,
+        title: "Group Trip Discussion",
+        hostId: user.id,
+        members: [{ userId: user.id, name: user.name, role: "host", online: true }],
+        messages: []
+      });
+    }
+
+    room.messages.push({
+      senderId: user.id,
+      senderName: user.name,
+      type: "user",
+      text: cleanText,
+      ts: new Date()
+    });
+    await room.save();
+
+    const savedUserMsg = room.messages[room.messages.length - 1];
+    io.to(roomCode).emit("chat:new_message", savedUserMsg);
+
+    // STRICT RULE: TripBot ONLY responds when explicitly tagged with @TripBot
+    if (/@tripbot\b/i.test(cleanText)) {
+      const question = cleanText.replace(/@tripbot\b/gi, "").trim() || "Meghalaya trip under 5000";
+      const aiResult = await askTripBotAI(room, question);
+      room.messages.push({
+        senderId: "tripbot",
+        senderName: "TripBot 🤖",
+        type: "tripbot",
+        text: aiResult.text,
+        plan: aiResult.plan,
+        ts: new Date()
+      });
+      await room.save();
+      io.to(roomCode).emit("chat:new_message", room.messages[room.messages.length - 1]);
+    }
+  });
+
+  socket.on("disconnect", async () => {
+    const { roomCode, user } = socket.data || {};
+    if (!roomCode || !user) return;
+    const room = await Room.findOne({ code: roomCode });
+    if (room) {
+      const m = room.members.find((x) => x.userId === user.id);
+      if (m) m.online = false;
+      await room.save();
+      io.to(roomCode).emit("room:presence", room.members);
+    }
+  });
+});
+
 /* ---------- Start Server ---------- */
 connectDB().then(() => {
   server.listen(PORT, "0.0.0.0", () => {
     console.log(`SafarSaathi server running at http://localhost:${PORT}`);
-    console.log(`Gemini AI TripBot: ${GEMINI_API_KEY ? "ENABLED (Key length: " + GEMINI_API_KEY.length + ")" : "FALLBACK MODE"}`);
   });
 });

@@ -1601,78 +1601,69 @@ window.renderRichPlanHTML = function (plan) {
     "<div style='margin-top:10px'><b>3. What I'd actually recommend</b><ul style='margin:4px 0 0 16px;padding:0'>" + tipsHtml + "</ul></div>" +
     "</div>";
 };
-
-/* ---------- Enhance Floating "Plan my trip" Bot: Minimize/Maximize + All-India Planner ---------- */
+/* ---------- Exact #chat (Plan my trip) Minimize/Maximize + Rich All-India Planner ---------- */
 (function enhancePlanMyTripBot() {
-  function attachControls() {
-    var box = document.getElementById("chatBox") || document.querySelector(".chat-drawer, .bot-box");
-    if (!box || box.dataset.enhanced) return;
-    box.dataset.enhanced = "1";
+  function setup() {
+    var box = document.getElementById("chat");
+    var hdr = box && box.querySelector(".chat-head");
+    var closeBtn = document.getElementById("chatX");
+    if (!box || !hdr || !closeBtn || box.dataset.ssReady) return;
+    box.dataset.ssReady = "1";
 
-    var hdr = box.querySelector(".ch-head, .chat-head, header, div:first-child");
-    if (hdr) {
-      hdr.style.display = "flex";
-      hdr.style.alignItems = "center";
-      hdr.style.justifyContent = "space-between";
-      hdr.style.gap = "6px";
+    var ctrlWrap = document.createElement("div");
+    ctrlWrap.style.cssText = "display:inline-flex;align-items:center;gap:5px;margin-left:auto";
 
-      var ctrlWrap = document.createElement("div");
-      ctrlWrap.style.cssText = "display:inline-flex;align-items:center;gap:4px;margin-left:auto";
+    var minBtn = document.createElement("button");
+    minBtn.type = "button";
+    minBtn.className = "iconbtn light";
+    minBtn.title = "Minimize";
+    minBtn.textContent = "—";
 
-      var minBtn = document.createElement("button");
-      minBtn.type = "button";
-      minBtn.title = "Minimize";
-      minBtn.textContent = "—";
-      minBtn.style.cssText = "background:rgba(255,255,255,.16);color:inherit;border:0;border-radius:6px;width:26px;height:26px;cursor:pointer;font-weight:800";
+    var maxBtn = document.createElement("button");
+    maxBtn.type = "button";
+    maxBtn.className = "iconbtn light";
+    maxBtn.title = "Maximize / Restore";
+    maxBtn.textContent = "⛶";
 
-      var maxBtn = document.createElement("button");
-      maxBtn.type = "button";
-      maxBtn.title = "Maximize / Restore";
-      maxBtn.textContent = "⛶";
-      maxBtn.style.cssText = "background:rgba(255,255,255,.16);color:inherit;border:0;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:13px";
+    minBtn.onclick = function (e) {
+      e.stopPropagation();
+      box.classList.remove("ss-maximized");
+      box.classList.toggle("ss-minimized");
+    };
+    maxBtn.onclick = function (e) {
+      e.stopPropagation();
+      box.classList.remove("ss-minimized");
+      box.classList.toggle("ss-maximized");
+    };
 
-      minBtn.onclick = function (e) {
-        e.stopPropagation();
-        box.classList.remove("ss-maximized");
-        box.classList.toggle("ss-minimized");
-      };
-      maxBtn.onclick = function (e) {
-        e.stopPropagation();
-        box.classList.remove("ss-minimized");
-        box.classList.toggle("ss-maximized");
-      };
+    ctrlWrap.appendChild(minBtn);
+    ctrlWrap.appendChild(maxBtn);
+    hdr.insertBefore(ctrlWrap, closeBtn);
 
-      ctrlWrap.appendChild(minBtn);
-      ctrlWrap.appendChild(maxBtn);
-      var closeBtn = hdr.querySelector("button:last-child");
-      if (closeBtn) hdr.insertBefore(ctrlWrap, closeBtn);
-      else hdr.appendChild(ctrlWrap);
-    }
+    var inp = document.getElementById("msg");
+    var sendBtn = document.getElementById("send");
+    var thread = document.getElementById("thread");
 
-    var inp = box.querySelector("input[type='text'], textarea");
-    var sendBtn = box.querySelector("button[type='submit'], #chSend, .send-btn");
-    var msgsArea = box.querySelector("#chMsgs, .ch-msgs, .chat-msgs");
-
-    if (inp && sendBtn && msgsArea) {
-      var origClick = sendBtn.onclick;
-      sendBtn.onclick = async function (e) {
+    if (inp && sendBtn && thread) {
+      sendBtn.addEventListener("click", async function (e) {
         var val = inp.value.trim();
         if (!val) return;
         if (/\b(trip|plan|visit|itinerary|budget|under|meghalaya|shillong|kasol|spiti|goa|munnar|coorg|darjeeling|gangtok|leh|ladakh|andaman|kaziranga|puri|hampi|pondicherry|kutch|amritsar|srinagar|tawang|varanasi|udaipur|jodhpur|pushkar|ooty|lonavala|khajuraho|bodh\s*gaya|manali|rishikesh|jaipur|nainital|mussoorie|shimla|kerala|[1-9]\d{3,4})\b/i.test(val)) {
           e.preventDefault();
           e.stopImmediatePropagation();
           inp.value = "";
+          box.classList.remove("ss-minimized");
 
           var uDiv = document.createElement("div");
           uDiv.className = "msg u";
           uDiv.textContent = val;
-          msgsArea.appendChild(uDiv);
+          thread.appendChild(uDiv);
 
           var bDiv = document.createElement("div");
           bDiv.className = "msg b";
           bDiv.textContent = "Planning your Indian itinerary…";
-          msgsArea.appendChild(bDiv);
-          msgsArea.scrollTop = msgsArea.scrollHeight;
+          thread.appendChild(bDiv);
+          thread.scrollTop = thread.scrollHeight;
 
           try {
             var r = await fetch("/api/ai/plan", {
@@ -1685,18 +1676,17 @@ window.renderRichPlanHTML = function (plan) {
               bDiv.innerHTML = window.renderRichPlanHTML(d.plan);
             } else {
               bDiv.style.whiteSpace = "pre-line";
-              bDiv.textContent = d.reply || "Could not generate plan right now.";
+              bDiv.textContent = d.reply || "Could not generate plan.";
             }
           } catch (err) {
             bDiv.textContent = "Network error while planning trip.";
           }
-          msgsArea.scrollTop = msgsArea.scrollHeight;
-          return;
+          thread.scrollTop = thread.scrollHeight;
         }
-        if (typeof origClick === "function") origClick.call(this, e);
-      };
+      }, true);
     }
   }
 
-  setInterval(attachControls, 800);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup);
+  else setup();
 })();
