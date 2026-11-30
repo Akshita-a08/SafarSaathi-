@@ -1,115 +1,203 @@
-<div align="center">
+# ✈️ SafarSaathi — Your Journey, Planned Together
 
-# 🧭 SafarSaathi — Your Journey, Planned Together
-
-**A full-stack, multi-modal travel aggregation, fare comparison, social companion-matching, and real-time group trip-planning platform powered by Socket.IO & Google Gemini AI.**
-
-![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![Express.js](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)
-![Socket.IO](https://img.shields.io/badge/Socket.IO-Real--Time-010101?style=for-the-badge&logo=socketdotio&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
-![Gemini AI](https://img.shields.io/badge/Google%20Gemini-TripBot%20AI-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)
-
-</div>
+SafarSaathi is a full-stack travel planning platform designed to make travelling easier, smarter, more affordable, and more collaborative. It brings destination exploration, travel comparisons, trip planning, traveller matching, and real-time group collaboration together in a single platform.
 
 ---
 
-## 📖 Project Overview
+## 🌍 About the Project
 
-**SafarSaathi** (*"Your Journey, Planned Together"*) is a full-stack, multi-modal travel aggregation, fare comparison, social companion-matching, and real-time group trip-planning web platform. Designed primarily around Delhi NCR transit and popular Indian weekend and intercity getaways (such as Rishikesh, Jaipur, Agra, Manali, Mussoorie, Nainital, and Goa), the platform brings destination discovery, flight/hotel/cab/metro booking workflows, AI-assisted itinerary generation, and collaborative group chat into a single unified interface.
+Planning a trip often requires switching between multiple platforms to search for destinations, compare transportation options, find accommodation, plan routes, and coordinate with travel companions.
 
----
-
-## 🏗️ Core Architecture & Technology Stack
-
-* **Frontend Architecture:** Built with semantic HTML5, custom CSS3 variables (supporting seamless **Light and Dark themes**), and a modular vanilla JavaScript architecture separated by domain responsibility:
-  * `app.js`: Core authentication state, navigation router, Explore catalog, multi-turn AI chatbot, DMRC SVG map renderer, Hotels studio, Cabs console, and Flights module.
-  * `flights.js` / `renderFlightsModule`: Dedicated flight search, sorting, interactive aircraft seat map, and demo booking flow.
-  * `saathi.js`: Tinder-inspired travel companion matching engine and compatibility scoring.
-  * `group.js`: Real-time Socket.IO group chat interface, room creation/joining, and member presence tracking.
-  * `comparison.js`: Multi-tier (`Cheapest`, `Affordable`, `Premium`) and route/provider comparison utilities.
-  * `emergency.js`: Integrated safety/SOS shield module for travellers.
-* **Backend & Real-Time Server (`server.js`):**
-  * Built on **Node.js** and **Express.js**, listening on `0.0.0.0:3005` so multiple laptops and mobile devices on the same Wi-Fi/LAN (or deployed cloud host) can connect simultaneously.
-  * **Socket.IO** powers bi-directional, low-latency group messaging, live online/offline member presence indicators, and automated AI bot triggers.
-* **Database & Authentication:**
-  * **MongoDB** via **Mongoose** (`User` and `Room` schemas), engineered with an automatic **`MongoMemoryServer`** fallback so the application boots and persists data cleanly in-memory even on machines without a local MongoDB service installed.
-  * Stateless session security using **JWT (`jsonwebtoken`)** and password hashing via **`bcryptjs`** (`/api/auth/register`, `/api/auth/login`, `/api/me`).
-* **AI Engine (Dual-Layer):**
-  * **Google Gemini API (`gemini-2.5-flash` with `gemini-2.0-flash` fallback)** integrated into the backend to power **TripBot 🤖** inside live group discussions, backed by a context-aware rule-based fallback engine for offline reliability.
-  * **SafarSaathi Conversational Assistant** on the frontend supporting **English, Hindi, and Hinglish** queries alongside guided multi-step booking flows.
-
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | HTML5, CSS3 (Light/Dark Theme Variables), Vanilla JavaScript (Modular Architecture) |
-| **Backend** | Node.js, Express.js |
-| **Real-Time Engine** | Socket.IO |
-| **Database** | MongoDB, Mongoose, `mongodb-memory-server` (automatic zero-config fallback) |
-| **Authentication** | JSON Web Tokens (`jsonwebtoken`), `bcryptjs` |
-| **AI Integration** | Google Gemini REST API (`gemini-2.5-flash` / `gemini-2.0-flash`) |
+**SafarSaathi** aims to simplify this process by integrating essential travel planning features into one unified platform. Users can explore destinations, compare simulated travel options, calculate estimated expenses, connect with like-minded travellers, collaborate in group rooms, and receive AI-powered travel assistance.
 
 ---
 
-## 🚀 Detailed Functional Modules
+## ✨ Key Features
 
-### A. Explore & Destination Discovery Dashboard
-* **Dynamic 6-Slide Hero Banner:** Full-width auto-rotating showcase featuring high-resolution photography for **Taj Mahal (Agra)**, **Red Fort (Delhi)**, **Amber Fort (Jaipur)**, **Rishikesh**, **Solang Valley (Manali)**, and **India Gate**, complete with live `Featured:` location badges, slide indicators, and one-click trip planning triggers.
-* **Categorized Discovery Rows:** Five curated horizontal carousels containing 5–6 destinations per row—**History & Monuments**, **Food & Street Food**, **Shopping & Markets**, **Temples & Spiritual**, and **Weekend Getaways from Delhi**.
-* **Multi-Layer Self-Healing Image Loader:** Combines curated Wikimedia Commons URLs, live Wikipedia REST API summary thumbnail fetching, and custom vector SVG fallback scenes so destination cards never display broken or blank gray placeholders.
+### 🗺️ Explore Destinations
+- Discover popular travel destinations.
+- Explore curated destination information.
+- Browse visually interactive destination sections.
+- Explore travel inspiration for different locations.
 
-### B. Interactive Flights Module
-* **Horizontal Search & Filtering Bar:** Allows users to choose origin and destination airports (`BOM`, `DEL`, `BLR`, `HYD`, `CCU`, `MAA`, `JAI`, `GOI`), swap cities with one click (`⇄`), pick travel dates, set passenger counts (`1–6`), and switch cabin classes (`Economy`, `Premium Economy`, `Business`) with automatic fare multipliers.
-* **Live Sorting & Airline Cards:** Displays schedules across major carriers (**IndiGo**, **Air India**, **Akasa Air**, **SpiceJet**, **Vistara**) sortable by **Lowest price**, **Earliest departure**, or **Shortest duration**, showing flight codes, aircraft models, non-stop durations, baggage allowances, per-passenger fares, and group totals.
-* **Interactive Aircraft Seat Map Modal:** Lets users visually select up to *N* seats on a `1A–8F` cabin layout (`Available`, `Selected`, `Unavailable`) and attach seat preferences directly to their trip.
-* **Expandable Details & Demo Booking Flow:** Includes an inline drawer for meal and cancellation policies, an **Add to Trip** budget logger, and a **Book Demo Flight** modal that collects lead traveller details and issues a unique confirmation reference (`SS-DEMO-YYYY-XXXX`) saved to **My Trips**.
+### ✈️ Flight Comparison & Booking Simulation
+- Search flights between supported airports.
+- Compare flights based on price, duration, and departure time.
+- Explore different cabin classes.
+- Interactive seat selection.
+- Simulated booking confirmation with a booking reference.
 
-### C. Hotels Module — "Stay-Vibe & Digital Keycard" Split Studio
-* **Asymmetric Split-Screen Workspace:** Replaces small modal pop-ups with a full-width two-column layout—property cards on the left and a sticky **SafarSaathi Digital Stay Keycard** on the right.
-* **Vibe-Based Filtering & Inline Customization:** Users filter Delhi NCR neighbourhoods (Connaught Place, Hauz Khas Village, Saket, Aerocity, Karol Bagh, Majnu Ka Tilla) by stay vibe (*Metro-Connected*, *Budget Backpacker*, *Couple / Boutique*, *Group Suite*). Inside each card, clickable pills let users switch room tiers (*Standard*, *Deluxe View*, *Executive Suite*) and toggle add-ons (*+ Breakfast*, *+ Station Pickup*) while calculating both total stay cost and **per-person split cost** in real time.
-* **Live Stay Keycard & Dual Booking:** Selecting any property updates the right-hand keycard with DMRC metro gate walking distances, check-in details, instant **Digital Stay Pass (`SS-STAY-XXXXX`)** generation, and direct external booking links (**MakeMyTrip**, **Goibibo**, **Booking.com**, **Agoda**).
+### 🏨 Hotel & Stay Planning
+- Explore accommodation options.
+- Filter stays by location and preferences.
+- Select room types and additional services.
+- Calculate estimated accommodation costs.
+- Generate a simulated digital stay pass.
 
-### D. Cabs & Rides Module — "Safar-Meter & Route Radar" Console
-* **Traffic & Surge Simulator:** Interactive switcher allowing users to simulate **Normal Traffic (1.0x)**, **Peak Rush Hour (1.25x)**, and **Late Night Safe-Ride (1.15x)** conditions, dynamically recalculating ETAs and fares across providers.
-* **Multi-Rider Fare Splitter & Vehicle Sizing:** Compares **Rapido Bike**, **Rapido / Ola Auto**, **Ola Mini / Uber Go**, and **Uber Premier Sedan**, automatically calculating the number of vehicles required for larger groups and displaying the exact **per-rider split (`₹X / rider`)**.
-* **Right Sticky Route Radar & Metro Savings Meter:** Visualizes the pickup-to-drop road corridor, distance, and travel time alongside a **Smart Commute Tip** showing how much money the user saves by taking the Delhi Metro instead, plus a **Book Demo Ride** generator (issuing a 4-digit boarding PIN and simulated cab plate) and deep links to official ride apps.
+### 🚕 Cab Comparison
+- Compare estimated cab options from providers such as Uber, Ola, and Rapido.
+- Compare estimated fares and travel durations.
+- Calculate fare splitting for group travel.
+- Explore different vehicle categories.
+- Simulate ride booking and PIN-based confirmation.
 
-### E. Delhi Metro (DMRC) Interactive Network Map
-* **Schematic SVG Network Renderer:** Renders a dark-mode vector map of the Delhi Metro network featuring color-coded corridors (**Yellow**, **Blue**, **Violet**, **Airport Express Orange**, **Magenta**, and **Red** lines), key interchange hubs (Rajiv Chowk, New Delhi, Hauz Khas, Kalkaji Mandir), dynamic **START / END** station pins, route fare calculation, and a link to the official DMRC map.
+### 🚇 Delhi Metro Route Planner
+- Explore a schematic representation of the Delhi Metro.
+- Calculate routes between selected stations.
+- Estimate route fares and travel information.
+- Explore metro travel as a cost-effective alternative.
 
-### F. "Find My Saathi" — Social Travel Partner Matching
-* **Tinder-Inspired Traveller Discovery:** A dedicated matching module where solo travellers and small groups enter their **Destination**, **Max Budget (₹)**, **Travel Dates**, **Primary Interest** (*Adventure*, *Sightseeing*, *Food & Cafes*, *Nature & Hills*, *Shopping*), **Travel Style** (*Group Travel*, *Exploring*, *Relaxed*, *Adventure*), and custom lifestyle notes.
-* **Weighted Compatibility Engine (`% Match`):** Ranks traveller profile cards based on destination overlap, budget proximity, shared interests, and travel style.
-* **Connect & Launch Group Chat:** Users can **Pass (`✕`)** or **Connect (`🤝`)** with matching travellers, and then click **"Start Group Chat Together"** to immediately open a shared Group Room pre-loaded with their connected partners and a TripBot welcome prompt.
+### 🤝 Find My Saathi
+- Discover travellers with similar travel preferences.
+- Match travellers based on destination, budget, dates, interests, and travel style.
+- Explore weighted preference-based matching.
+- Connect with potential travel companions.
+- Initiate conversations with matched travellers.
 
-### G. Real-Time Group Rooms & Context-Aware AI TripBot
-* **Multi-Device Live Collaboration:** Users create private rooms with shareable 6-character codes (`SS-XXXX`) and one-click **WhatsApp invite links**, enabling friends on separate laptops or phones to chat in real time with live green/gray online presence badges.
-* **Smart Non-Intrusive AI Moderation:**
-  * **Silent Observation (Messages 1 & 2):** TripBot stays quiet while friends converse naturally so it never interrupts normal banter.
-  * **Proactive Recommendations (Every 3rd Message):** Once 3 consecutive group messages pass without a bot tag, TripBot reads the recent chat history via the Gemini API and suggests 2–3 matching destinations with estimated per-person budgets.
-  * **Direct On-Demand Q&A (`@TripBot`):** Whenever any member mentions `@TripBot` or `tripbot`, it immediately answers their specific question using the group's conversation context.
+### 👥 Collaborative Group Travel
+- Create or join travel planning rooms.
+- Join rooms using unique six-character room codes.
+- Collaborate with other travellers.
+- Exchange messages in real time.
+- Track online participants.
+- Coordinate group travel activities.
 
-### H. Personalization, Trip Ledger & Safety Utilities
-* **Saved Trip Estimates (`My Trips`):** Centralized ledger storing all saved flight plans, seat preferences, stay passes, cab rides, and chatbot estimates with unique reference IDs.
-* **Conversational AI Assistant & Chotu Helper:** Slide-out AI planner with quick-reply chips, confetti animations on booking confirmations, unread notification badges, user profile metrics, and an integrated Emergency/SOS shield.
+### 🤖 AI Travel Assistant — TripBot
+- AI-powered travel assistance using the Gemini API.
+- Context-aware responses to travel-related queries.
+- Group chat integration.
+- Direct interaction using `@TripBot`.
+- Proactive travel suggestions.
+- Fallback responses when AI services are unavailable.
+
+### 🧳 My Trips
+- Organize simulated bookings and trip-related information.
+- Maintain a centralized travel planning dashboard.
+- Access trip-related details in one place.
+
+### 🆘 Emergency & Safety Utilities
+- Access travel-related emergency utilities.
+- Find essential emergency information.
+- Explore safety-oriented features while planning trips.
 
 ---
 
-## 📁 Project Structure
+## 🛠️ Tech Stack
+
+### Frontend
+- HTML5
+- CSS3
+- JavaScript
+
+### Backend
+- Node.js
+- Express.js
+
+### Database
+- MongoDB
+- Mongoose
+- MongoDB Memory Server (fallback)
+
+### Real-Time Communication
+- Socket.IO
+
+### Authentication & Security
+- JSON Web Tokens (JWT)
+- bcryptjs
+
+### AI Integration
+- Google Gemini API
+
+### Development Tools
+- Visual Studio Code
+- Git
+- GitHub
+- npm
+
+---
+
+## 🏗️ System Architecture
+
+SafarSaathi follows a modular client-server architecture.
+
+- **Frontend Layer:** Provides the interactive user interface and travel planning functionalities.
+- **Backend Layer:** Handles API requests, application logic, authentication, and module integration.
+- **Database Layer:** Manages user profiles, group rooms, and application-related data.
+- **Real-Time Layer:** Enables collaborative communication using Socket.IO.
+- **AI Layer:** Integrates Gemini-powered travel assistance.
+
+---
+
+## 📂 Project Structure
 
 ```text
-safarsathi/
+SafarSaathi/
+│
 ├── public/
+│   ├── index.html
 │   ├── css/
-│   │   └── style.css          # Theme variables, responsive grids & component styles
-│   ├── js/
-│   │   ├── app.js             # Router, Explore Hero, Flights, Hotels, Cabs, Metro & Chatbot
-│   │   ├── group.js           # Socket.IO Group Rooms & TripBot UI
-│   │   ├── saathi.js          # Travel Companion Matching & Compatibility Engine
-│   │   ├── comparison.js      # Multi-tier fare & provider comparison utilities
-│   │   └── emergency.js       # Traveller safety & SOS shield module
-│   └── index.html             # Single-page entry point
-├── server.js                  # Express API, JWT Auth, Socket.IO & Gemini TripBot engine
+│   └── js/
+│       ├── app.js
+│       ├── flights.js
+│       ├── saathi.js
+│       ├── group.js
+│       ├── comparison.js
+│       └── emergency.js
+│
+├── server.js
 ├── package.json
-├── .env                       # Environment configuration (excluded from Git)
-└── README.md#   S a f a r S a a t h i -  
- 
+├── .env
+└── README.md
+```
+
+*The structure above is illustrative. Update it to reflect your actual project folders and filenames.*
+
+---
+
+## 
+
+---
+
+## 🔐 Security & Reliability
+
+- Password hashing using bcryptjs.
+- Token-based authentication using JWT.
+- Environment-based configuration for sensitive credentials.
+- Modular backend implementation.
+- Database fallback support using MongoDB Memory Server.
+- Fallback responses for AI service availability.
+
+---
+
+## 📌 Important Note
+
+SafarSaathi is an academic and demonstration project.
+
+Flight listings, hotel options, cab fares, metro calculations, bookings, passes, and related workflows may use simulated or estimated data. The platform demonstrates travel planning workflows and integrations and does not represent a live commercial travel booking system.
+
+---
+
+## 🔮 Future Scope
+
+- Integration with real-time flight and hotel APIs.
+- Live cab service integrations.
+- Secure online payment integration.
+- Advanced AI-based itinerary generation.
+- Enhanced traveller identity verification.
+- Advanced travel safety features.
+- Expansion to additional cities and destinations.
+- Mobile application development.
+- Machine-learning-based traveller recommendations.
+- Cloud deployment and scalability improvements.
+
+---
+
+## 👩‍💻 Developer
+
+Developed as a full-stack travel planning and collaboration project.
+
+**SafarSaathi — Your Journey, Planned Together.** ✈️🌍
+
+---
+
+⭐ If you find this project interesting, consider starring the repository!
