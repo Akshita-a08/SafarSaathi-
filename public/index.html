@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SafarSaathi — Your Journey, Planned Together</title>
+  <link rel="stylesheet" href="css/safarsaathi.css">
+</head>
+<body>
+
+<!-- ==================== AUTH / LOGIN PAGE ==================== -->
+<section id="auth">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="logo">🧭 SafarSaathi <span class="brand-sub">Your Journey, Planned Together</span></div>
+    </div>
+
+    <div class="hero-mid">
+      <h1>Discover India, planned smarter together.</h1>
+      <p>Compare cabs, flights &amp; stays across platforms, explore DMRC Metro routes, or jump into a live group room with TripBot AI.</p>
+      <div class="hero-badges">
+        <span>👥 Live Group Rooms</span>
+        <span>🤖 TripBot AI</span>
+        <span>🚕 Multi-App Compare</span>
+        <span>🚇 DMRC Metro Map</span>
+      </div>
+      <div id="slide" class="slide" aria-hidden="true"></div>
+    </div>
+
+    <div class="hero-foot">
+      <small>SafarSaathi Travel Platform · Transparent &amp; clearly labeled estimates.</small>
+    </div>
+  </div>
+
+  <div class="formwrap">
+    <div class="box">
+      <div class="box-head">
+        <h2>Welcome back</h2>
+        <small>Enter your details to access your travel workspace</small>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tLogin" aria-selected="true">Log in</button>
+        <button role="tab" id="tReg" aria-selected="false">Create account</button>
+      </div>
+
+      <div id="nameRow" class="hidden">
+        <label for="fn">Full name</label>
+        <input type="text" id="fn" placeholder="Akshita Kumari" autocomplete="name">
+      </div>
+
+      <label for="em">Email address</label>
+      <input type="email" id="em" placeholder="you@example.com" autocomplete="email">
+
+      <label for="pw">Password</label>
+      <input type="password" id="pw" placeholder="Minimum 6 characters" autocomplete="current-password">
+
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn full" id="go">Continue to SafarSaathi →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MAIN APPLICATION ==================== -->
+<main id="app" class="hidden">
+  <header class="top">
+    <div class="top-left">
+      <button class="iconbtn" id="burger" aria-label="Open menu">☰</button>
+      <div class="brand">🧭 SafarSaathi</div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Main sections"></nav>
+
+    <div class="top-right">
+      <button class="iconbtn hidden" id="shieldBtn" title="Safety &amp; Emergency SOS">🛡️</button>
+      <button class="iconbtn" id="theme" aria-label="Toggle dark mode">🌙</button>
+      <span class="user-pill" id="uname">Traveller</span>
+      <button class="btn sm outline" id="out">Log out</button>
+    </div>
+  </header>
+
+  <section class="work">
+    <div class="side" id="side">
+      <div id="panel"></div>
+    </div>
+
+    <!-- Floating / Docked AI Chat Assistant -->
+    <aside class="chat" id="chat" aria-label="SafarSaathi AI Assistant">
+      <div class="chat-head">
+        <div>
+          <b>✨ SafarSaathi AI Assistant</b>
+          <small>Ask about trips, budgets, cabs, flights, or hotels</small>
+        </div>
+        <button class="iconbtn light" id="chatX" aria-label="Close chat">✕</button>
+      </div>
+      <div class="thread" id="thread"></div>
+      <div class="dock" id="dock"></div>
+      <div class="chat-in">
+        <input type="text" id="msg" placeholder="Ask about cabs, hotels, flights, or group trips…">
+        <button class="btn" id="send">Send</button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Floating Action Buttons -->
+  <button class="fab plan-fab" id="planBtn">✨ Plan my trip</button>
+  <button class="fab wa-fab" id="waBtn" aria-label="Quick help">💬</button>
+
+  <!-- Mini Quick-Help Widget -->
+  <div class="wa-box hidden" id="wa">
+    <div class="wa-head">
+      <b>Chotu · Quick Help</b>
+      <button id="waX" aria-label="Close">✕</button>
+    </div>
+    <div class="wa-msgs" id="wam"></div>
+    <div class="wa-in">
+      <input type="text" id="wai" placeholder="Ask a quick question…">
+      <button class="btn sm" id="was">Send</button>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== SLIDE-OUT DRAWER ==================== -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="User menu">
+  <div class="drawer-head">
+    <div class="avatar" id="dav">AK</div>
+    <div>
+      <b id="dname">User</b>
+      <small id="dmail">user@example.com</small>
+    </div>
+  </div>
+  <div class="drawer-list">
+    <button class="di" data-g="explore">🧭 Explore Destinations</button>
+    <button class="di" data-g="groups">👥 Group Rooms</button>
+    <button class="di" data-g="history">🗂️ Saved Trip Estimates</button>
+    <button class="di" data-g="notes">🔔 Notifications <span class="badge hidden" id="nbd">0</span></button>
+    <button class="di" id="dprof">👤 Profile</button>
+    <button class="di" data-g="help">❓ Help &amp; Disclaimers</button>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn full danger" id="dout">Log out</button>
+  </div>
+</aside>
+
+<!-- ==================== MODALS & SPLASH ==================== -->
+<div id="cmpModal" class="hidden"></div>
+<div id="sosModal" class="hidden"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/comparison.js"></script>
+<script src="js/flights.js"></script>
+<script src="js/emergency.js"></script>
+<script src="js/saathi.js"></script>
+<script src="js/group.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
