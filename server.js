@@ -13,9 +13,6 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
 const PORT = process.env.PORT || 3005;
-server.listen(PORT, '0.0.0.0', () => {
-    console.log(`SafarSaathi running on port ${PORT}`);
-});
 const JWT_SECRET = process.env.JWT_SECRET || "safarsathi_dev_secret";
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || "").trim();
 
