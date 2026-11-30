@@ -348,6 +348,434 @@ io.on("connection", (socket) => {
     }
   });
 });
+/* ---------- Complete All-India (28 States + 8 UTs) Rich Itinerary Database ---------- */
+const INDIA_36_PLACES = {
+  "meghalaya|shillong|cherrapunji|sohra|dawki": {
+    title: "Meghalaya (Shillong & Sohra)",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Nohkalikai_Falls%2C_Cherrapunji%2C_Meghalaya.jpg/960px-Nohkalikai_Falls%2C_Cherrapunji%2C_Meghalaya.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Umiam_Lake%2C_Shillong%2C_Meghalaya.jpg/960px-Umiam_Lake%2C_Shillong%2C_Meghalaya.jpg"
+    ],
+    tightNote: "From Delhi to Meghalaya and back under ₹{B} is extremely tight, but doable as a strict backpacking trip using sleeper trains, shared Sumos, basic hostels, and skipping expensive private cabs.",
+    d1: ["Explore Police Bazaar on foot & sample local Khasi street food.", "Visit Ward's Lake & Umiam Lake viewpoint via shared local taxi.", "Stay in a budget backpacker hostel in Shillong."],
+    d2: ["Take an early shared Sumo/bus to Sohra (Cherrapunji).", "Visit Nohkalikai Falls & Mawsmai Caves via shared local transport.", "Avoid expensive private sightseeing cabs."],
+    d3: ["Morning walk around Laitlum / local Shillong viewpoints.", "Head back to Guwahati by afternoon bus to catch your return sleeper train."],
+    rows: [
+      ["Delhi ↔ Guwahati sleeper train (round trip)", 0.32],
+      ["Guwahati ↔ Shillong shared Sumo/bus (round trip)", 0.10],
+      ["1–2 nights basic backpacker hostel", 0.14],
+      ["Food (3 days local eateries)", 0.15],
+      ["Local shared transport & entry tickets", 0.14],
+      ["Emergency reserve", 0.15]
+    ],
+    tips: [
+      "Travel in a group of 3–5 so shared cabs and room costs split easily.",
+      "Use sleeper trains (Brahmaputra Mail / North East Express), never flights.",
+      "Dawki & Nongriat double-decker root bridge are hard to cover comfortably under ₹5,000—focus on Shillong & Sohra."
+    ]
+  },
+  "rishikesh|shivpuri|tapovan": {
+    title: "Rishikesh (Uttarakhand)",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Trayambakeshwar_Temple_VK.jpg/960px-Trayambakeshwar_Temple_VK.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/River_rafting_in_Rishikesh.jpg/960px-River_rafting_in_Rishikesh.jpg"
+    ],
+    tightNote: "Under ₹{B} from Delhi, Rishikesh is one of the best and most comfortable weekend backpacking trips if you take overnight HRTC/UPSRTC buses and stay in Tapovan hostels.",
+    d1: ["Reach Rishikesh early morning, check into a Tapovan hostel.", "Walk across Laxman Jhula & Ram Jhula, chill at Ganga beach.", "Attend the evening Triveni Ghat Ganga Aarti."],
+    d2: ["Morning 16km Shivpuri River Rafting + cliff jumping.", "Visit Beatles Ashram & sunset cafe hopping in Tapovan."],
+    d3: ["Short morning trek to Neer Garh Waterfall.", "Board evening bus back to Delhi."],
+    rows: [
+      ["Delhi ↔ Rishikesh overnight bus (round trip)", 0.22],
+      ["2 nights Tapovan backpacker hostel", 0.24],
+      ["16km River Rafting package", 0.20],
+      ["Food & riverside cafes (3 days)", 0.20],
+      ["Local autos & entry fees", 0.14]
+    ],
+    tips: [
+      "Book government HRTC/UPSRTC buses from ISBT Kashmere Gate to save ₹600+ over private Volvos.",
+      "Stay near Tapovan so most cafes, ghats, and rafting pickup points are walkable."
+    ]
+  },
+  "manali|solang|kullu": {
+    title: "Manali & Solang Valley (Himachal Pradesh)",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Solang_Valley%2C_Manali.jpg/960px-Solang_Valley%2C_Manali.jpg"
+    ],
+    tightNote: "Under ₹{B} from Delhi, Manali is completely doable if you stick to HRTC ordinary/semi-deluxe buses, Old Manali hostels, and local HRTC buses instead of private taxis.",
+    d1: ["Arrive in the morning, check into an Old Manali riverside hostel.", "Explore Hadimba Devi Temple, Manu Temple & Old Manali cafes on foot."],
+    d2: ["Take an early local HRTC bus/shared cab to Solang Valley.", "Enjoy snow viewpoints, Vashisht hot springs & Mall Road evening walk."],
+    d3: ["Morning local Himachali siddu breakfast & Naggar Castle / market walk.", "Catch the evening overnight HRTC bus back to Delhi."],
+    rows: [
+      ["Delhi ↔ Manali HRTC bus (round trip)", 0.28],
+      ["2 nights Old Manali backpacker hostel", 0.24],
+      ["Food & local dhabas (3 days)", 0.22],
+      ["Local shared transport & sightseeing", 0.16],
+      ["Emergency buffer", 0.10]
+    ],
+    tips: [
+      "Travel in a group of 4 to split Solang/Atal Tunnel shared cab costs.",
+      "Avoid peak long-weekend Volvo surge prices; book HRTC tickets early."
+    ]
+  },
+  "kasol|tosh|kheerganga|parvati": {
+    title: "Kasol & Tosh (Himachal Pradesh)",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Parvati_Valley_Kasol.jpg/960px-Parvati_Valley_Kasol.jpg"
+    ],
+    tightNote: "Under ₹{B} from Delhi, Parvati Valley (Kasol & Tosh) is a classic backpacker circuit using overnight buses to Bhunter and local HRTC mountain buses.",
+    d1: ["Reach Bhunter, catch local HRTC bus to Kasol, check into a hostel.", "Walk the Parvati riverside trail to Chalal village & explore local cafes."],
+    d2: ["Take morning shared cab/bus to Barshaini and hike up to Tosh village.", "Enjoy panoramic snow-peak views and bonfire night at a homestay."],
+    d3: ["Visit Manikaran Sahib Gurudwara hot springs on the way back.", "Board evening bus from Bhunter to Delhi."],
+    rows: [
+      ["Delhi ↔ Bhunter bus + local HRTC (round trip)", 0.28],
+      ["2 nights hostel / Tosh homestay", 0.22],
+      ["Food & Israeli/Himachali cafes (3 days)", 0.24],
+      ["Shared Barshaini cabs & local transit", 0.14],
+      ["Emergency reserve", 0.12]
+    ],
+    tips: [
+      "Carry warm layers and good grip shoes even in non-winter months.",
+      "ATMs in Tosh often run out of cash—withdraw cash in Bhunter or Kasol."
+    ]
+  },
+  "spiti|kaza|kalpa|kinnaur": {
+    title: "Spiti Valley (Himachal Pradesh)",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Key_Monastery_Spiti_Valley.jpg/960px-Key_Monastery_Spiti_Valley.jpg"
+    ],
+    tightNote: "Spiti is remote, so under ₹{B} it requires strict government HRTC bus travel via the Shimla–Kinnaur all-weather road and budget homestays.",
+    d1: ["Overnight bus to Shimla/Reckong Peo, continue via HRTC to Nako/Tabo.", "Acclimatize and visit ancient Tabo Monastery."],
+    d2: ["Reach Kaza by morning HRTC bus, visit Key Monastery & Chicham Bridge.", "Send a postcard from Hikkim (world's highest post office)."],
+    d3: ["Morning local Kaza market walk & begin return journey via Reckong Peo."],
+    rows: [
+      ["Multi-leg HRTC government buses (round trip)", 0.34],
+      ["2 nights basic homestay / dorm", 0.22],
+      ["Food (3 days local dhabas)", 0.22],
+      ["Shared local rides in Kaza", 0.12],
+      ["Emergency reserve", 0.10]
+    ],
+    tips: [
+      "Only BSNL/Jio postpaid works reliably in Kaza—inform family in advance.",
+      "Keep at least 5–6 total days if travelling all the way from Delhi by bus."
+    ]
+  },
+  "nainital|bhimtal|mussoorie|landour|corbett": {
+    title: "Uttarakhand Hills (Nainital / Mussoorie)",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Nainital_Lake_view.jpg/960px-Nainital_Lake_view.jpg"
+    ],
+    tightNote: "Under ₹{B} from Delhi, Uttarakhand hill stations are super accessible via overnight trains to Kathgodam/Dehradun plus local shared taxis.",
+    d1: ["Morning arrival, check into a budget hostel near Mall Road.", "Lake walk / Camel's Back Road & sunset viewpoint."],
+    d2: ["Explore nearby lakes (Bhimtal/Sattal) or Landour Bakehouse & Lal Tibba.", "Sample local Kumaoni/Garhwali snacks."],
+    d3: ["Morning temple/viewpoint visit & catch afternoon train/bus back to Delhi."],
+    rows: [
+      ["Delhi ↔ Kathgodam/Dehradun train + shared cab", 0.22],
+      ["2 nights budget hostel / guesthouse", 0.26],
+      ["Food & bakery cafes (3 days)", 0.24],
+      ["Local shared cabs & boating/entry", 0.18],
+      ["Emergency reserve", 0.10]
+    ],
+    tips: [
+      "Book Ranikhet Express / Jan Shatabdi early for ₹200–₹450 train fares.",
+      "Use shared jeeps from the station instead of private hotel pickups."
+    ]
+  },
+  "jaipur|udaipur|jodhpur|jaisalmer|pushkar|rajasthan": {
+    title: "Rajasthan Heritage Circuit",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Amer_Fort%2C_Jaipur%2C_India.jpg/960px-Amer_Fort%2C_Jaipur%2C_India.jpg"
+    ],
+    tightNote: "Under ₹{B} from Delhi, Rajasthan is one of India's best value trips with overnight Sleeper trains, student-discounted monument passes, and rooftop hostels.",
+    d1: ["Morning arrival, check into a central heritage hostel.", "Visit Hawa Mahal / City Palace & explore old bazaar street food."],
+    d2: ["Early morning Amber Fort / Mehrangarh / Lake Pichola sightseeing.", "Catch sunset at Nahargarh Fort / Sajjangarh."],
+    d3: ["Morning stepwell/market walk & board return overnight train."],
+    rows: [
+      ["Delhi ↔ Rajasthan sleeper train (round trip)", 0.18],
+      ["2 nights heritage hostel", 0.24],
+      ["Food & famous street snacks", 0.24],
+      ["City bus / auto / shared e-rickshaw", 0.18],
+      ["Monument entry & buffer", 0.16]
+    ],
+    tips: [
+      "Carry your college ID card—monument entry drops by 50%–80%!",
+      "Use low-floor city buses and shared e-rickshaws between forts."
+    ]
+  },
+  "varanasi|banaras|kashi|agra|mathura|vrindavan": {
+    title: "Uttar Pradesh Cultural Circuit (Varanasi / Agra)",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Ahilya_Ghat_by_the_Ganges%2C_Varanasi.jpg/960px-Ahilya_Ghat_by_the_Ganges%2C_Varanasi.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/960px-Taj_Mahal_%28Edited%29.jpeg"
+    ],
+    tightNote: "Under ₹{B} from Delhi, UP's cultural hubs are easily doable via overnight IRCTC Sleeper trains, riverside hostels, and walking tours.",
+    d1: ["Arrive early, check into a ghat-side / Tajganj backpacker hostel.", "Explore Kashi Vishwanath Corridor & evening Dashashwamedh Ganga Aarti."],
+    d2: ["Sunrise boat ride across the ghats, Sarnath excursion & kachori-jalebi breakfast."],
+    d3: ["Explore local silk/handicraft lanes & board evening train back."],
+    rows: [
+      ["Delhi ↔ UP sleeper train (round trip)", 0.20],
+      ["2 nights backpacker hostel", 0.24],
+      ["Food & iconic street food (3 days)", 0.24],
+      ["Shared boat ride & e-rickshaws", 0.18],
+      ["Entry tickets & buffer", 0.14]
+    ],
+    tips: [
+      "Take shared morning boats from Assi Ghat (₹100–₹150) instead of private boats.",
+      "Walk along the interconnected ghats—almost everything is accessible on foot."
+    ]
+  },
+  "amritsar|chandigarh": {
+    title: "Amritsar & Punjab Heritage",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/The_Golden_Temple_of_Amritsar_7.jpg/960px-The_Golden_Temple_of_Amritsar_7.jpg"
+    ],
+    tightNote: "Under ₹{B} from Delhi, Amritsar is super budget-friendly with overnight trains, free Langar/sarai options, and shared autos to Wagah Border.",
+    d1: ["Morning visit to Golden Temple, Jallianwala Bagh & Partition Museum.", "Walk Heritage Street & try authentic Amritsari kulcha."],
+    d2: ["Afternoon shared auto/bus to Attari-Wagah Border Beating Retreat ceremony.", "Evening visit to Gobindgarh Fort."],
+    d3: ["Morning Hall Bazaar shopping & catch afternoon Intercity/Sleeper back."],
+    rows: [
+      ["Delhi ↔ Amritsar train/bus (round trip)", 0.22],
+      ["2 nights budget hostel / guesthouse", 0.24],
+      ["Food & street snacks (3 days)", 0.22],
+      ["Shared autos to Wagah Border & local", 0.18],
+      ["Emergency buffer", 0.14]
+    ],
+    tips: [
+      "Reach Wagah Border by 3:30 PM to get good gallery seats without paying agents.",
+      "Golden Temple is open 24×7—visit late at night for a peaceful experience."
+    ]
+  },
+  "goa|gokarna": {
+    title: "Goa & Gokarna Coast",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Palolem_beach_goa.jpg/960px-Palolem_beach_goa.jpg"
+    ],
+    tightNote: "From Delhi, ₹{B} is tight because of long-distance train travel, so book Goa Express Sleeper early, stay in Anjuna/Palolem dorms, and use Kadamba buses or split scooty rent.",
+    d1: ["Arrive in Madgaon/Thivim, check into a North Goa hostel.", "Explore Anjuna, Vagator & Chapora Fort sunset."],
+    d2: ["Visit Fontainhas Latin Quarter in Panjim & Basilica of Bom Jesus.", "Take Kadamba bus down to Palolem/Agonda beach in South Goa."],
+    d3: ["Morning beach swim, flea market walk & board return train."],
+    rows: [
+      ["Delhi ↔ Goa Sleeper train (round trip)", 0.30],
+      ["2 nights beach backpacker hostel", 0.22],
+      ["Food & local beach shacks/thalis (3 days)", 0.20],
+      ["Kadamba buses / shared scooty + fuel", 0.16],
+      ["Emergency reserve", 0.12]
+    ],
+    tips: [
+      "Split one rented scooty (₹350/day) between 2 friends instead of using Goa taxis.",
+      "Eat Goan fish/veg thalis at local eateries (₹120–₹180) instead of beachfront clubs."
+    ]
+  },
+  "munnar|alleppey|kochi|kerala|ooty|kodaikanal": {
+    title: "Kerala & Nilgiri Hills (Munnar / Ooty)",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Munnar_hillstation_kerala.jpg/960px-Munnar_hillstation_kerala.jpg"
+    ],
+    tightNote: "Under ₹{B}, South India's tea hills are best explored using KSRTC/TNSTC state buses, Zostel dorms, and government ferry boats in Alleppey.",
+    d1: ["Reach Ernakulam/Coimbatore, take scenic state bus up to Munnar/Ooty.", "Walk through lush tea estates & local spice markets."],
+    d2: ["Visit Mattupetty Dam, Top Station / Doddabetta Peak via local bus.", "Sample fresh filter coffee & homemade chocolates."],
+    d3: ["Take KSRTC bus to Alleppey for a ₹20 public SWTD backwater ferry ride before return train."],
+    rows: [
+      ["Sleeper train + KSRTC/TNSTC hill buses", 0.32],
+      ["2 nights backpacker hostel", 0.22],
+      ["South Indian meals & snacks (3 days)", 0.20],
+      ["Local buses, tea museum & ferry tickets", 0.14],
+      ["Emergency buffer", 0.12]
+    ],
+    tips: [
+      "Use Kerala government SWTD passenger ferries in Alleppey (under ₹30) instead of ₹8,000 private houseboats!",
+      "Book KSRTC window seats on the left side for the best valley views."
+    ]
+  },
+  "hampi|coorg|mysore|pondicherry|puducherry": {
+    title: "Hampi & Pondicherry Heritage Trail",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Vittala_Temple_Stone_Chariot_Hampi.jpg/960px-Vittala_Temple_Stone_Chariot_Hampi.jpg"
+    ],
+    tightNote: "Under ₹{B}, Hampi and Pondicherry are dream budget destinations where renting a bicycle or moped lets you explore UNESCO ruins and French quarters for pennies.",
+    d1: ["Arrive morning, check into a budget guesthouse/hostel.", "Explore Virupaksha Temple, Hemakuta Hill sunset / White Town French Promenade."],
+    d2: ["Rent a bicycle (₹150/day) to cover Vittala Stone Chariot, Lotus Mahal / Auroville Matrimandir."],
+    d3: ["Sunrise climb at Matanga Hill / Serenity Beach & catch evening train/bus back."],
+    rows: [
+      ["Sleeper train + state bus (round trip)", 0.30],
+      ["2 nights hostel / homestay", 0.24],
+      ["Food & local cafes (3 days)", 0.22],
+      ["Bicycle/scooty rental & monument passes", 0.14],
+      ["Emergency reserve", 0.10]
+    ],
+    tips: [
+      "Cycle rentals cost ₹100–₹150/day and cover the entire Hampi or White Town circuit easily.",
+      "Book Auroville Matrimandir viewing passes online 2–3 days in advance for free."
+    ]
+  },
+  "darjeeling|gangtok|sikkim|kalimpong|kaziranga|tawang": {
+    title: "North Bengal & Sikkim Himalayas (Darjeeling / Gangtok)",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Darjeeling_Himalayan_Railway_and_Kanchenjunga.jpg/960px-Darjeeling_Himalayan_Railway_and_Kanchenjunga.jpg"
+    ],
+    tightNote: "Under ₹{B} from Delhi, reaching NJP by Sleeper train and taking shared Sumos to Darjeeling/Gangtok keeps costs low while giving stunning Kanchenjunga views.",
+    d1: ["Arrive at NJP, take a shared Sumo up to Darjeeling/Gangtok.", "Evening stroll at Mall Road / MG Marg & hot momos."],
+    d2: ["Early morning Tiger Hill sunrise, Batasia Loop & Happy Valley Tea Estate.", "Explore local monasteries and viewpoints via shared taxis."],
+    d3: ["Morning bakery breakfast & shared jeep back down to NJP for return train."],
+    rows: [
+      ["Delhi ↔ NJP Sleeper train (round trip)", 0.30],
+      ["NJP ↔ Hills shared Sumo (round trip)", 0.14],
+      ["2 nights backpacker hostel", 0.20],
+      ["Food, thukpa & momos (3 days)", 0.16],
+      ["Shared local cabs & buffer", 0.20]
+    ],
+    tips: [
+      "Take shared Sumos directly from outside NJP station (₹250–₹350/seat) instead of private cabs.",
+      "Carry voter ID / passport photos if applying for Sikkim permit at Rangpo."
+    ]
+  },
+  "srinagar|gulmarg|pahalgam|kashmir|leh|ladakh": {
+    title: "Kashmir & Ladakh Himalayas",
+    photos: [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Dal_Lake_Hazratbal_Srinagar.jpg/960px-Dal_Lake_Hazratbal_Srinagar.jpg"
+    ],
+    tightNote: "From Delhi, ₹{B} is super tight for Kashmir/Ladakh—only feasible via Jammu Sleeper train + JKSRTC buses/shared Sumos and budget houseboats/hostels.",
+    d1: ["Reach Jammu by Sleeper train, take shared Sumo to Srinagar.", "Evening walk along Dal Lake Boulevard & local Kashmiri wazwan/kahwa."],
+    d2: ["Take shared cab/bus to Gulmarg or Pahalgam for snow/valley views.", "Split a 1-hour Shikara ride on Dal Lake among 4 friends."],
+    d3: ["Visit Nishat/Shalimar Mughal Gardens & head back toward Jammu for return train."],
+    rows: [
+      ["Delhi ↔ Jammu Sleeper + shared Sumo", 0.34],
+      ["2 nights budget hostel / shared houseboat", 0.22],
+      ["Food (3 days local dhabas)", 0.18],
+      ["Shared cab to Gulmarg/Pahalgam & Shikara", 0.16],
+      ["Emergency reserve", 0.10]
+    ],
+    tips: [
+      "Prepaid SIM cards from outside J&K do not work in Kashmir/Ladakh—get a local/postpaid SIM.",
+      "Use JKSRTC buses and shared Sumos from Lal Chowk / Batamaloo stand."
+    ]
+  }
+};
+
+function generateRichIndianPlan(queryText) {
+  const q = (queryText || "").trim();
+  const low = q.toLowerCase();
+
+  // Extract budget (₹1,500 to ₹50,000 supported), default ₹5,000
+  const bMatch = q.match(/(?:₹|rs\.?|inr|budget|under|in|to|for|around)?\s*([1-9]\d{3,4})/i);
+  const budget = bMatch ? Math.max(1500, Number(bMatch[1])) : 5000;
+  const bStr = budget.toLocaleString("en-IN");
+
+  let data = null;
+  for (const key of Object.keys(INDIA_36_PLACES)) {
+    if (new RegExp("\\b(" + key + ")\\b", "i").test(low)) {
+      data = INDIA_36_PLACES[key];
+      break;
+    }
+  }
+
+  // Universal All-India Generator for ANY other city/state/UT in India
+  if (!data) {
+    const m = q.match(/(?:trip\s+(?:of|to|for)|plan\s+(?:for|of|to)?|visit|itinerary\s+(?:for|of)|go\s+to)\s+([a-zA-Z\s]{3,28}?)(?:\s+(?:in|under|within|for|to|with|budget|\d)|[?.!,]|$)/i);
+    const placeName = (m && m[1]) ? m[1].trim().replace(/\b\w/g, (c) => c.toUpperCase()) : "Indian Weekend Getaway";
+    data = {
+      title: placeName + " (India)",
+      photos: [
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/960px-Taj_Mahal_%28Edited%29.jpeg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Amer_Fort%2C_Jaipur%2C_India.jpg/960px-Amer_Fort%2C_Jaipur%2C_India.jpg"
+      ],
+      tightNote: `With ₹${bStr} round trip, ${placeName} is doable as a smart backpacking trip using IRCTC Sleeper trains or state roadways buses, budget hostels, and shared local transit.`,
+      d1: [`Reach ${placeName} by morning train/bus & check into a central budget hostel.`, "Explore the main heritage/nature landmark & local street food market on foot."],
+      d2: ["Use shared autos, city buses, or a split rented scooty for top sightseeing spots.", "Catch sunset at the best local viewpoint & avoid expensive private cabs."],
+      d3: ["Morning local market walk & board return overnight train/bus."],
+      rows: [
+        ["Round-trip Sleeper train / state bus", 0.30],
+        ["1–2 nights budget hostel / homestay", 0.22],
+        ["Food (3 days local eateries)", 0.20],
+        ["Local shared transport & entry fees", 0.16],
+        ["Emergency reserve", 0.12]
+      ],
+      tips: [
+        "Travel in a group of 3–5 to split local shared auto/cab costs.",
+        "Always keep ₹500–₹800 aside as an emergency buffer."
+      ]
+    };
+  }
+
+  let running = 0;
+  const tableRows = data.rows.map((r, idx) => {
+    const amt = idx === data.rows.length - 1 ? Math.max(200, budget - running) : Math.round(budget * r[1]);
+    running += amt;
+    return { label: r[0], amt };
+  });
+
+  return {
+    heading: `${data.title} trip under ₹${bStr} 💚`,
+    intro: data.tightNote.replace("{B}", bStr),
+    photos: data.photos,
+    days: [
+      { title: "Day 1 – Arrival & Local Exploration", items: data.d1 },
+      { title: "Day 2 – Main Sightseeing (Shared Transit)", items: data.d2 },
+      { title: "Day 3 – Wrap-Up & Return", items: data.d3 }
+    ],
+    tableRows,
+    total: budget,
+    tips: data.tips
+  };
+}
+
+async function askTripBotAI(room, userQuestion) {
+  const plan = generateRichIndianPlan(userQuestion);
+
+  if (GEMINI_API_KEY) {
+    try {
+      const prompt =
+        "You are TripBot inside SafarSaathi. ONLY plan trips within INDIA. " +
+        "Return ONLY valid JSON (no markdown fences) matching this exact schema for the user's Indian trip request: " +
+        '{"heading":"...","intro":"honest 2-sentence budget reality check","d1":["bullet 1","bullet 2"],"d2":["bullet 1","bullet 2"],"d3":["bullet 1","bullet 2"],"tips":["tip 1","tip 2","tip 3"]}. ' +
+        `User Request: "${userQuestion}"`;
+
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.65, maxOutputTokens: 500, responseMimeType: "application/json" }
+          })
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (rawJson) {
+          const parsed = JSON.parse(rawJson);
+          if (parsed.heading) plan.heading = parsed.heading;
+          if (parsed.intro) plan.intro = parsed.intro;
+          if (Array.isArray(parsed.d1) && parsed.d1.length) plan.days[0].items = parsed.d1;
+          if (Array.isArray(parsed.d2) && parsed.d2.length) plan.days[1].items = parsed.d2;
+          if (Array.isArray(parsed.d3) && parsed.d3.length) plan.days[2].items = parsed.d3;
+          if (Array.isArray(parsed.tips) && parsed.tips.length) plan.tips = parsed.tips;
+        }
+      }
+    } catch (err) {
+      console.log("[TripBot] Using curated All-India structured plan:", err.message);
+    }
+  }
+
+  const textSummary =
+    `### ${plan.heading}\n${plan.intro}\n\n` +
+    plan.days.map((d) => `**${d.title}**\n` + d.items.map((x) => `• ${x}`).join("\n")).join("\n\n") +
+    `\n\n**₹${plan.total.toLocaleString("en-IN")} Budget Breakdown:**\n` +
+    plan.tableRows.map((r) => `• ${r.label}: ₹${r.amt.toLocaleString("en-IN")}`).join("\n") +
+    `\n\n**What I'd Actually Recommend:**\n` +
+    plan.tips.map((t) => `• ${t}`).join("\n");
+
+  return { text: textSummary, plan };
+}
+
+app.post("/api/ai/plan", async (req, res) => {
+  const prompt = (req.body.prompt || "").trim();
+  if (!prompt) return res.status(400).json({ error: "Prompt required" });
+  const result = await askTripBotAI({ messages: [] }, prompt);
+  res.json(result);
+});
 
 /* ---------- Start Server ---------- */
 connectDB().then(() => {

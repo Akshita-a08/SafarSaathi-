@@ -1565,3 +1565,138 @@ function renderCabsModule() {
 
   renderAll();
 }
+/* ---------- Rich Structured Itinerary Card Renderer (Photos + Day 1-3 + Budget Table) ---------- */
+window.renderRichPlanHTML = function (plan) {
+  if (!plan) return "";
+  var imgs = (plan.photos || []).map(function (u) {
+    return "<img src='" + u + "' referrerpolicy='no-referrer' onerror='this.style.display=\"none\"' style='width:100%;height:130px;object-fit:cover;border-radius:10px;margin:6px 0'>";
+  }).join("");
+
+  var daysHtml = (plan.days || []).map(function (d) {
+    return "<div style='margin:8px 0'><b style='color:#0284c7'>" + d.title + "</b><ul style='margin:4px 0 0 16px;padding:0'>" +
+      d.items.map(function (it) { return "<li style='margin-bottom:3px'>" + it + "</li>"; }).join("") +
+      "</ul></div>";
+  }).join("");
+
+  var rowsHtml = (plan.tableRows || []).map(function (r) {
+    return "<tr><td style='padding:6px 8px;border-bottom:1px solid var(--line)'>" + r.label + "</td>" +
+      "<td style='padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-weight:700'>₹" + r.amt.toLocaleString("en-IN") + "</td></tr>";
+  }).join("");
+
+  var tipsHtml = (plan.tips || []).map(function (t) {
+    return "<li style='margin-bottom:3px'>" + t + "</li>";
+  }).join("");
+
+  return "<div style='font-size:13px;line-height:1.5'>" +
+    "<h4 style='margin:0 0 6px;font-size:15.5px'>" + plan.heading + "</h4>" +
+    "<p style='margin:0 0 8px;opacity:.92'>" + plan.intro + "</p>" +
+    imgs +
+    "<div style='margin-top:8px'><b>1. 3-day backpacking itinerary</b>" + daysHtml + "</div>" +
+    "<div style='margin-top:10px'><b>2. ₹" + plan.total.toLocaleString("en-IN") + " budget breakdown</b>" +
+    "<table style='width:100%;border-collapse:collapse;margin-top:6px;background:var(--bg);border-radius:8px;overflow:hidden;font-size:12.5px'>" +
+    "<thead><tr style='background:rgba(2,132,199,.12)'><th style='text-align:left;padding:6px 8px'>Expense</th><th style='text-align:right;padding:6px 8px'>Budget</th></tr></thead>" +
+    "<tbody>" + rowsHtml +
+    "<tr style='background:rgba(5,150,105,.12)'><td style='padding:7px 8px;font-weight:800'>Total</td><td style='padding:7px 8px;text-align:right;font-weight:800;color:#059669'>₹" + plan.total.toLocaleString("en-IN") + "</td></tr>" +
+    "</tbody></table></div>" +
+    "<div style='margin-top:10px'><b>3. What I'd actually recommend</b><ul style='margin:4px 0 0 16px;padding:0'>" + tipsHtml + "</ul></div>" +
+    "</div>";
+};
+
+/* ---------- Enhance Floating "Plan my trip" Bot: Minimize/Maximize + All-India Planner ---------- */
+(function enhancePlanMyTripBot() {
+  function attachControls() {
+    var box = document.getElementById("chatBox") || document.querySelector(".chat-drawer, .bot-box");
+    if (!box || box.dataset.enhanced) return;
+    box.dataset.enhanced = "1";
+
+    var hdr = box.querySelector(".ch-head, .chat-head, header, div:first-child");
+    if (hdr) {
+      hdr.style.display = "flex";
+      hdr.style.alignItems = "center";
+      hdr.style.justifyContent = "space-between";
+      hdr.style.gap = "6px";
+
+      var ctrlWrap = document.createElement("div");
+      ctrlWrap.style.cssText = "display:inline-flex;align-items:center;gap:4px;margin-left:auto";
+
+      var minBtn = document.createElement("button");
+      minBtn.type = "button";
+      minBtn.title = "Minimize";
+      minBtn.textContent = "—";
+      minBtn.style.cssText = "background:rgba(255,255,255,.16);color:inherit;border:0;border-radius:6px;width:26px;height:26px;cursor:pointer;font-weight:800";
+
+      var maxBtn = document.createElement("button");
+      maxBtn.type = "button";
+      maxBtn.title = "Maximize / Restore";
+      maxBtn.textContent = "⛶";
+      maxBtn.style.cssText = "background:rgba(255,255,255,.16);color:inherit;border:0;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:13px";
+
+      minBtn.onclick = function (e) {
+        e.stopPropagation();
+        box.classList.remove("ss-maximized");
+        box.classList.toggle("ss-minimized");
+      };
+      maxBtn.onclick = function (e) {
+        e.stopPropagation();
+        box.classList.remove("ss-minimized");
+        box.classList.toggle("ss-maximized");
+      };
+
+      ctrlWrap.appendChild(minBtn);
+      ctrlWrap.appendChild(maxBtn);
+      var closeBtn = hdr.querySelector("button:last-child");
+      if (closeBtn) hdr.insertBefore(ctrlWrap, closeBtn);
+      else hdr.appendChild(ctrlWrap);
+    }
+
+    var inp = box.querySelector("input[type='text'], textarea");
+    var sendBtn = box.querySelector("button[type='submit'], #chSend, .send-btn");
+    var msgsArea = box.querySelector("#chMsgs, .ch-msgs, .chat-msgs");
+
+    if (inp && sendBtn && msgsArea) {
+      var origClick = sendBtn.onclick;
+      sendBtn.onclick = async function (e) {
+        var val = inp.value.trim();
+        if (!val) return;
+        if (/\b(trip|plan|visit|itinerary|budget|under|meghalaya|shillong|kasol|spiti|goa|munnar|coorg|darjeeling|gangtok|leh|ladakh|andaman|kaziranga|puri|hampi|pondicherry|kutch|amritsar|srinagar|tawang|varanasi|udaipur|jodhpur|pushkar|ooty|lonavala|khajuraho|bodh\s*gaya|manali|rishikesh|jaipur|nainital|mussoorie|shimla|kerala|[1-9]\d{3,4})\b/i.test(val)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          inp.value = "";
+
+          var uDiv = document.createElement("div");
+          uDiv.className = "msg u";
+          uDiv.textContent = val;
+          msgsArea.appendChild(uDiv);
+
+          var bDiv = document.createElement("div");
+          bDiv.className = "msg b";
+          bDiv.textContent = "Planning your Indian itinerary…";
+          msgsArea.appendChild(bDiv);
+          msgsArea.scrollTop = msgsArea.scrollHeight;
+
+          try {
+            var r = await fetch("/api/ai/plan", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ prompt: val })
+            });
+            var d = await r.json();
+            if (d.plan && window.renderRichPlanHTML) {
+              bDiv.innerHTML = window.renderRichPlanHTML(d.plan);
+            } else {
+              bDiv.style.whiteSpace = "pre-line";
+              bDiv.textContent = d.reply || "Could not generate plan right now.";
+            }
+          } catch (err) {
+            bDiv.textContent = "Network error while planning trip.";
+          }
+          msgsArea.scrollTop = msgsArea.scrollHeight;
+          return;
+        }
+        if (typeof origClick === "function") origClick.call(this, e);
+      };
+    }
+  }
+
+  setInterval(attachControls, 800);
+})();
